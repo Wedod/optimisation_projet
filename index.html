@@ -1,198 +1,360 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Suivi de la charge et de la performance – Équipe cycliste</title>
-<script src="plotly-2.35.2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#667085;--line:#e3e6eb;--acc:#4C78A8}
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#667085;--line:#e3e6eb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#1d2330;color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+header{background:#1d2330;color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 header h1{font-size:17px;margin:0 auto 0 0;font-weight:600}
-nav button{background:none;border:0;color:#b9c0cf;padding:8px 14px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+nav{display:flex;flex-wrap:wrap}
+nav button{background:none;border:0;color:#b9c0cf;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
 nav button.on{color:#fff;border-color:#F58518}
 .bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line);font-size:13px}
-.bar label{display:flex;gap:6px;align-items:center;color:var(--mut)}select,input[type=range],button.f{font:inherit}
-select{padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+.bar label{display:flex;gap:6px;align-items:center;color:var(--mut)}
+select,input[type=range]{font:inherit}select{padding:4px 8px;border:1px solid var(--line);border-radius:6px}
 main{padding:18px 24px;max-width:1400px;margin:auto}.tab{display:none}.tab.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;overflow:hidden}
 .card h3{margin:0 0 2px;font-size:14px}.card p.s{margin:0 0 6px;color:var(--mut);font-size:12px}.w2{grid-column:1/-1}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:12px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:21px}.kpi span{color:var(--mut);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;background:#e8eef6;color:#2d4a6d;font-size:12px}
 #demo{background:#F58518;color:#fff;border-radius:10px;padding:2px 10px;font-size:12px}
 .m h4{margin:0 0 4px}.m ul{margin:4px 0 0;padding-left:18px}.m li{margin:2px 0}
-.card{overflow:hidden}
-#pd,#sc,#qd,#cl,#sp,#ho,#rd,#zn{height:380px}
-#hm{height:340px}
-#pmc{height:460px}
-#wk{height:400px}
+#pd,#sc,#qd,#cl,#sp,#ho,#rd,#zn,#pz,#en,#alt,#map,#trimp,#lac,#ppr,#mois,#moysc,#fchr,#znT,#znP,#rpecl,#hsrpe,#strain,#acwr,#tb,#te,#lact,#hov{height:380px}
+#hm{height:340px}#pmc{height:460px}#wk{height:400px}#hsrpe,#strain{height:360px}
 #msg{margin:4px 0 0;padding-left:18px}#msg li{margin:3px 0}
 </style></head><body>
 <header><h1>Suivi de la performance et de la charge de travail</h1><span id="demo" hidden>DONNÉES DE DÉMO</span>
-<nav><button data-t="eq" class="on">Équipe</button><button data-t="ci">Focus cycliste</button><button data-t="me">Méthodes</button></nav></header>
+<nav>
+<button data-t="eq" class="on">Équipe</button>
+<button data-t="ext">Charge externe</button>
+<button data-t="int">Charge interne</button>
+<button data-t="suivi">Suivi</button>
+<button data-t="profil">Profil de performance</button>
+<button data-t="me">Méthodes</button></nav></header>
 <div id="err" style="display:none;background:#fde8e8;color:#8a1c1c;padding:8px 24px;font-size:13px"></div>
 <div class="bar">
-<label>Charge<select id="met"><option value="trimp_edwards">TRIMP Edwards (interne)</option><option value="TSS">TSS (externe)</option><option value="srpe">sRPE (perçue)</option></select></label>
+<label id="lm">Charge<select id="met"><option value="trimp_edwards">TRIMP Edwards (interne)</option><option value="TSS">TSS (externe)</option><option value="srpe">sRPE (perçue)</option></select></label>
 <label id="lc">Cycliste<select id="cyc"></select></label>
 <label class="ft">τ CTL <input id="tc" type="range" min="14" max="70" value="42"><b id="tcv">42</b> j</label>
 <label class="ft">τ ATL <input id="ta" type="range" min="3" max="14" value="7"><b id="tav">7</b> j</label>
-<label style="display:none">Charger data.json <input type="file" id="file" accept=".json"></label></div>
+</div>
 <main>
+
 <section class="tab on" id="eq"><div class="grid">
 <div class="card w2"><h3>Messages clés</h3><ul id="msg"></ul></div>
-<div class="card w2"><h3>Tableau comparatif de l’équipe</h3><p class="s">Une ligne par cycliste ; FTP = 0,95 × meilleure puissance 20 min de la saison. La colonne « CTL max » suit la charge choisie en haut.</p><div id="tbl" style="overflow-x:auto"></div></div>
-<div class="card"><h3>Courbe puissance-durée</h3><p class="s">Meilleure puissance de la saison (W/kg), échelle log. Courbe haute = cycliste plus puissant ; pente raide à gauche = profil explosif.</p><div id="pd"></div></div>
-<div class="card"><h3>Profil de spécialité</h3><p class="s">Scores relatifs au groupe (écarts-types). Vert = point fort, rouge = point faible.</p><div id="sc"></div></div>
-<div class="card w2"><h3>Charge hebdomadaire par cycliste</h3><p class="s">Charge choisie en haut. Plus foncé = plus de charge. Repérer les semaines de surcharge et les cyclistes peu variés.</p><div id="hm"></div></div>
-<div class="card"><h3>Tolérance à la charge</h3><p class="s">Charge moyenne (TRIMP/séance) vs bien-être moyen (Hooper : plus bas = mieux). Bas-droite = forte charge, bien tolérée.</p><div id="qd"></div></div>
+<div class="card w2"><h3>Tableau comparatif de l’équipe</h3><p class="s">Une ligne par cycliste ; FTP = 0,95 × meilleure puissance 20 min de la saison. La colonne CTL max suit la charge choisie.</p><div id="tbl" style="overflow-x:auto"></div></div>
+<div class="card w2"><h3>Charge hebdomadaire par cycliste</h3><p class="s">Plus foncé = plus de charge. Repérer les semaines de surcharge et les profils peu variés.</p><div id="hm"></div></div>
+<div class="card"><h3>Tolérance à la charge</h3><p class="s">Charge moyenne (TRIMP/séance) vs bien-être moyen (Hooper, plus bas = mieux). Bas-droite = forte charge bien tolérée.</p><div id="qd"></div></div>
 <div class="card"><h3>Répartition de la charge (TSS)</h3><p class="s">Part des séances par classe de charge.</p><div id="cl"></div></div>
 </div></section>
 
-<section class="tab" id="ci"><div class="kpis" id="kp"></div><div class="grid">
-<div class="card w2"><h3>Forme, fatigue, fraîcheur (CTL / ATL / TSB)</h3><p class="s">Moyennes mobiles exponentielles de la charge quotidienne (CTL = forme, ATL = fatigue, TSB = CTL − ATL). Zone grisée : CTL en cours de stabilisation (les 42 premiers jours ne s’interprètent pas). Zone rouge (TSS uniquement) : TSB &lt; −20, repère indicatif.</p><div id="pmc"></div></div>
-<div class="card w2"><h3>Charge hebdomadaire et ratio aigu/chronique</h3><p class="s">Barres : charge par semaine. Ligne : ACWR (7 j / moyenne 28 j) ; bande verte 0,8–1,3 = repère de progression maîtrisée.</p><div id="wk"></div></div>
-<div class="card"><h3>Charge perçue vs charge cardiaque</h3><p class="s">Chaque point = une séance (couleur = lactate). Au-dessus de la tendance : séance ressentie plus dure que ne le dit la FC.</p><div id="sp"></div></div>
-<div class="card"><h3>Bien-être (Hooper)</h3><p class="s">Somme sommeil + stress + fatigue + courbatures (4 à 28 ; plus bas = mieux) et moyenne sur 7 jours.</p><div id="ho"></div></div>
-<div class="card"><h3>Profil du cycliste</h3><p class="s">Scores relatifs au groupe sur 4 spécialités.</p><div id="rd"></div></div>
-<div class="card"><h3>Détail d’une séance <select id="ses"></select></h3><p class="s" id="sd"></p><div id="zn"></div></div>
+<section class="tab" id="ext">
+<div class="bar" style="border:0;padding:0 0 12px;background:none">
+<label>Séance <select id="sesE"></select></label></div>
+<div class="kpis" id="kpe"></div><div class="grid">
+<div class="card"><h3>Zones de puissance</h3><p class="s">Temps passé dans chaque zone, en minutes, rapporté au FTP.</p><div id="pz"></div></div>
+<div class="card"><h3>Énergie mécanique</h3><p class="s">Travail total de la séance (intégrale de la puissance) et intensité relative.</p><div id="en"></div></div>
+<div class="card w2"><h3>Profil altimétrique</h3><p class="s">Altitude en fonction de la distance ; le dénivelé positif cumulé est indiqué dans les indicateurs.</p><div id="alt"></div></div>
+<div class="card w2"><h3>Carte du parcours</h3><p class="s">Trace GPS de la séance. Fond OpenStreetMap, sans clé.</p><div id="map"></div></div>
+<div class="card w2"><h3>Charge externe par séance</h3><p class="s">TSS de chaque séance dans le temps ; les pics isolés signalent les sorties longues ou très intenses.</p><div id="tss"></div></div>
+</div></section>
+
+<section class="tab" id="int">
+<div class="bar" style="border:0;padding:0 0 12px;background:none">
+<label>Séance <select id="sesI"></select></label></div>
+<div class="kpis" id="kpi"></div><div class="grid">
+<div class="card w2"><h3>Fréquence cardiaque au cours de la séance</h3><p class="s">FC lissée sur 15 s, avec les zones de FC en arrière-plan (50 % à 100 % de la FC max).</p><div id="fchr"></div></div>
+<div class="card"><h3>Temps par zone de FC</h3><p class="s">Minutes passées dans chaque zone, avec le pourcentage du temps total.</p><div id="znT"></div></div>
+<div class="card"><h3>Contribution au TRIMP</h3><p class="s">Points apportés par chaque zone : minutes × coefficient de 1 à 5.</p><div id="znP"></div></div>
+<div class="card w2"><h3>Répartition des séances par intensité perçue</h3><p class="s">Classes CR-10 de Foster. La durée moyenne est inscrite dans la barre, le lactate moyen au-dessus.</p><div id="rpecl"></div></div>
+<div class="card w2"><h3>Charge interne hebdomadaire</h3><p class="s">Barres : sRPE cumulé par semaine. Ligne : TRIMP Banister cumulé, sur l’axe de droite.</p><div id="hsrpe"></div></div>
+<div class="card w2"><h3>Charge, monotonie et strain</h3><p class="s">Strain = charge hebdomadaire × monotonie. Rouge : semaine de monotonie supérieure à 2, configuration à risque.</p><div id="strain"></div></div>
+<div class="card w2"><h3>Ratio aigu/chronique sur le sRPE</h3><p class="s">Charge des 7 derniers jours / moyenne des 28 derniers jours. Bande verte : 0,8 à 1,3.</p><div id="acwr"></div></div>
+<div class="card"><h3>TRIMP Banister vs sRPE</h3><p class="s">Cohérence entre charge cardiaque et charge perçue.</p><div id="tb"></div></div>
+<div class="card"><h3>TRIMP Edwards vs sRPE</h3><p class="s">Même lecture avec la méthode d’Edwards.</p><div id="te"></div></div>
+<div class="card"><h3>Lactate et effort perçu</h3><p class="s">Chaque point = une séance. La droite grise marque 4 mmol/L.</p><div id="lac"></div></div>
+<div class="card"><h3>Lactate dans le temps</h3><p class="s">Valeurs de fin de séance et moyenne mobile sur 10 séances.</p><div id="lact"></div></div>
+<div class="card w2"><h3>Bien-être (Hooper)</h3><p class="s">Somme sommeil + stress + fatigue + courbatures (4 à 28 ; plus bas = mieux) et moyenne sur 7 jours.</p><div id="ho"></div></div>
+<div class="card w2"><h3>Bien-être et charge de la veille</h3><p class="s">Hooper du jour en fonction du sRPE de la veille. Une pente positive suggère une réponse retardée à la charge.</p><div id="hov"></div></div>
+<div class="card w2"><h3>Comparaison collective de la charge interne</h3><p class="s">Monotonie moyenne, part des semaines à risque, part du temps hors zone 0,8–1,3, et corrélations de rang.</p><div id="tblint" style="overflow-x:auto"></div></div>
+</div></section>
+
+<section class="tab" id="suivi"><div class="grid">
+<div class="card w2"><h3>Forme, fatigue, fraîcheur (CTL / ATL / TSB)</h3><p class="s">Moyennes mobiles exponentielles de la charge quotidienne. Zone grisée : CTL en cours de stabilisation. Zone rouge (TSS uniquement) : TSB &lt; −20, repère indicatif.</p><div id="pmc"></div></div>
+<div class="card w2"><h3>Charge hebdomadaire et ratio aigu/chronique</h3><p class="s">Barres : charge par semaine. Ligne : ACWR ; bande verte 0,8–1,3 = progression maîtrisée.</p><div id="wk"></div></div>
+<div class="card w2"><h3>Cumul mensuel de charge</h3><p class="s">Charge totale par mois, pour lire les cycles de travail et de récupération.</p><div id="mois"></div></div>
+</div></section>
+
+<section class="tab" id="profil"><div class="kpis" id="kpp"></div><div class="grid">
+<div class="card w2"><h3>Profil de puissance record (PPR)</h3><p class="s">Meilleures puissances relatives de la saison par durée, avec le seuil de puissance critique (CP) estimé sur 3, 5 et 12 min.</p><div id="ppr"></div></div>
+<div class="card w2"><h3>Évolution mensuelle des records de puissance</h3><p class="s">Meilleure PMA (5 min) et meilleur seuil (20 min) de chaque mois, en W/kg.</p><div id="moysc"></div></div>
+<div class="card"><h3>Courbe puissance-durée de l’équipe</h3><p class="s">Meilleure puissance de la saison (W/kg), échelle log.</p><div id="pd"></div></div>
+<div class="card"><h3>Profil de spécialité</h3><p class="s">Scores relatifs au groupe (écarts-types). Vert = point fort.</p><div id="sc"></div></div>
+<div class="card"><h3>Radar du cycliste</h3><p class="s">Scores sur quatre spécialités.</p><div id="rd"></div></div>
 </div></section>
 
 <section class="tab m" id="me"><div class="grid">
 <div class="card"><h4>1. Profil de performance</h4><ul>
-<li><b>Meilleures puissances (5 s → 20 min)</b> : maximum d’une moyenne glissante sur fenêtre complète, par durée. Chaque durée cible un système énergétique (sprint, anaérobie, PMA, seuil).</li>
+<li><b>Meilleures puissances (5 s → 20 min)</b> : maximum d’une moyenne glissante, par durée.</li>
 <li><b>FTP</b> = 0,95 × P20 ; <b>W/kg</b> pour comparer des cyclistes de poids différents.</li>
-<li><b>Scores de spécialité</b> : z-score de chaque durée entre cyclistes, moins le niveau général du cycliste → ce qui reste est sa spécialité (sprinteur, puncheur, grimpeur, rouleur).</li>
-<li><b>Graphiques</b> : courbe log pour lire toutes les durées sur un seul axe ; carte divergente rouge-vert centrée sur 0.</li></ul></div>
+<li><b>PPR</b> : courbe des records de la saison ; <b>CP</b> et <b>W’</b> estimés par régression sur 3, 5 et 12 min (Caen et al., 2024).</li>
+<li><b>Scores de spécialité</b> : z-score par durée, moins le niveau général du cycliste.</li></ul></div>
 <div class="card"><h4>2. Charge externe</h4><ul>
-<li><b>NP</b> : moyenne glissante 30 s, puissance 4, moyenne, racine 4ᵉ (coût physiologique des variations).</li>
-<li><b>IF</b> = NP/FTP ; <b>TSS</b> = durée (h) × IF² × 100. Classes : &lt;50 très faible, &lt;100 faible, &lt;200 moyenne, &lt;300 élevée, ≥300 très élevée.</li>
-<li><b>Couleurs</b> : dégradé du clair au foncé = charge croissante.</li></ul></div>
-<div class="card"><h4>3. Charge interne et psychologique</h4><ul>
-<li><b>TRIMP Edwards</b> : minutes dans chaque zone de FC (50–60 % FCmax … 90–100 %) × coefficient 1 à 5.</li>
-<li><b>sRPE (Foster)</b> = RPE × durée (min) ; <b>lactate</b> de fin de séance ; <b>Hooper</b> = somme de 4 items (1–7).</li>
-<li><b>Codes couleurs</b> : bleu = sRPE, rouge = TRIMP, orange = lactate, vert d’eau = Hooper — identiques dans tous les graphiques.</li></ul></div>
+<li><b>NP</b> : moyenne glissante 30 s, puissance 4, moyenne, racine 4ᵉ.</li>
+<li><b>IF</b> = NP/FTP ; <b>TSS</b> = durée (h) × IF² × 100.</li>
+<li><b>Énergie mécanique</b> : somme des puissances instantanées, en kJ.</li>
+<li><b>Zones de puissance</b> : temps par zone, en pourcentage du FTP.</li></ul></div>
+<div class="card"><h4>3. Charge interne</h4><ul>
+<li><b>TRIMP Edwards</b> : minutes par zone de FC × coefficient 1 à 5.</li>
+<li><b>TRIMP Banister</b> : durée × ratio de réserve cardiaque × coefficient exponentiel, avec FC repos à 55 bpm par défaut.</li>
+<li><b>sRPE (Foster)</b> = RPE × durée (min) ; <b>lactate</b> de fin de séance.</li>
+<li><b>Hooper</b> = somme de 4 items (1–7), plus bas = mieux.</li>
+<li><b>Monotonie</b> = moyenne / écart-type de la charge quotidienne sur la semaine ; <b>strain</b> = charge × monotonie.</li></ul></div>
 <div class="card"><h4>4. Suivi dans le temps</h4><ul>
-<li><b>CTL</b> (forme, τ = 42 j) et <b>ATL</b> (fatigue, τ = 7 j) : EMA de la charge quotidienne ; <b>TSB</b> = CTL − ATL (fraîcheur). Les valeurs « dernier jour » sont celles du dernier jour de données du cycliste.</li>
-<li><b>ACWR</b> = charge des 7 derniers jours / (charge des 28 derniers jours / 4).</li>
-<li>Les trois mesures (TSS, TRIMP, sRPE) ne sont pas comparables en valeur absolue : on compare leurs dynamiques, jamais leurs niveaux.</li></ul></div>
+<li><b>CTL</b> (forme, τ = 42 j) et <b>ATL</b> (fatigue, τ = 7 j) : EMA de la charge quotidienne ; <b>TSB</b> = CTL − ATL.</li>
+<li><b>ACWR</b> = charge 7 j / (charge 28 j / 4).</li>
+<li>Les trois mesures (TSS, TRIMP, sRPE) ne sont pas comparables en valeur absolue.</li></ul></div>
 <div class="card"><h4>5. Limites</h4><ul>
-<li>FC max estimée par le maximum observé (≥ 10 s cumulées), non issue d’un test.</li>
+<li>FC max estimée par le maximum observé, non issue d’un test.</li>
 <li>CTL non interprétable sur les 42 premiers jours.</li>
-<li>Seules les sorties vélo filtrées (≥ 15 km, 12–70 km/h, NP &gt; 0) sont incluses ; les autres activités sont exclues.</li>
-<li>Données psychologiques (RPE, lactate, Hooper) fictives, avec une couverture partielle.</li>
-<li>Seuils TSB et ACWR : repères indicatifs, dont les limites sont discutées dans la littérature.</li></ul></div>
+<li>Seules les sorties vélo filtrées (≥ 15 km, 12–70 km/h, NP &gt; 0) sont incluses.</li>
+<li>Données psychologiques (RPE, lactate, Hooper) fictives, couverture partielle.</li>
+<li>Séries des graphiques de séance décimées à 10 s.</li></ul></div>
 </div></section></main>
 <script>
-const DUR={'5s':5,'15s':15,'30s':30,'1min':60,'5min':300,'20min':1200},DAY=864e5;
-const COL={srpe:'#4C78A8',trimp_edwards:'#E45756',TSS:'#6A4C93',lac:'#F58518',hoo:'#72B7B2',ctl:'#4C78A8',atl:'#F58518',tsb:'#54A24B'};
-const LB={TSS:'TSS',trimp_edwards:'TRIMP',srpe:'sRPE'};
+const DUR={'5s':5,'15s':15,'30s':30,'1min':60,'3min':180,'5min':300,'12min':720,'20min':1200},DAY=864e5;
+const COL={srpe:'#4C78A8',trimp_edwards:'#E45756',trimp_banister:'#B23A48',TSS:'#6A4C93',lac:'#F58518',hoo:'#72B7B2',ctl:'#4C78A8',atl:'#F58518',tsb:'#54A24B'};
+const LB={TSS:'TSS',trimp_edwards:'TRIMP',srpe:'sRPE'},ZCOL=['#d9d9d9','#9ecae1','#6baed6','#fdae6b','#f16913','#a63603'];
+const ZNOM=['< Z1 (<50%)','Z1 (50–60%)','Z2 (60–70%)','Z3 (70–80%)','Z4 (80–90%)','Z5 (>90%)'];
+const INTENS=['facile','modérée','difficile','très difficile','maximale'];
 const CAT=[['très faible',50],['faible',100],['moyenne',200],['élevée',300],['très élevée',1e9]],CATC=['#c6dbef','#6baed6','#fdae6b','#f16913','#a63603'];
-let D,F=(k)=>$(k).value;const $=i=>document.getElementById(i);
+let D,ST={},F=(k)=>$(k).value;const $=i=>document.getElementById(i);
 const day=d=>Date.parse(d)/DAY,iso=n=>new Date(n*DAY).toISOString().slice(0,10),mon=n=>n-((n+3)%7);
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:NaN};
+const std=a=>{if(a.length<2)return NaN;const m=avg(a);return Math.sqrt(avg(a.map(v=>(v-m)**2)))};
 const S=()=>D.sessions,cys=()=>[...new Set(S().map(s=>s.cycliste))].sort(),of=c=>S().filter(s=>s.cycliste==c);
 const fx=(v,n=0)=>v==null||isNaN(v)?'–':v.toFixed(n);
 const L=(o={})=>Object.assign({margin:{t:20,r:20,b:70,l:55},font:{family:'system-ui,sans-serif',size:12},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',legend:{orientation:'h',y:-.3}},o);
 const P=(id,t,l)=>Plotly.react(id,t,l,{responsive:true,displaylogo:false});
-function daily(c,m){const r=of(c).filter(s=>s.d&&s[m]!=null);if(!r.length)return{x:[],v:[]};const a=r.map(s=>day(s.d)),lo=Math.min(...a),v=Array(Math.max(...a)-lo+1).fill(0);r.forEach((s,i)=>v[a[i]-lo]+=s[m]);return{x:v.map((_,i)=>iso(lo+i)),v,lo}}
+function rang(a){const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]);const r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const m=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=m;i=j+1}return r}
+function spearman(x,y){const p=x.map((v,i)=>[v,y[i]]).filter(a=>a[0]!=null&&a[1]!=null&&!isNaN(a[0])&&!isNaN(a[1]));
+ if(p.length<4)return NaN;const rx=rang(p.map(a=>a[0])),ry=rang(p.map(a=>a[1]));const mx=avg(rx),my=avg(ry);
+ let num=0,dx=0,dy=0;for(let i=0;i<rx.length;i++){num+=(rx[i]-mx)*(ry[i]-my);dx+=(rx[i]-mx)**2;dy+=(ry[i]-my)**2}
+ return dx&&dy?num/Math.sqrt(dx*dy):NaN}
+function daily(c,m){const r=of(c).filter(s=>s.d&&s[m]!=null);if(!r.length)return{x:[],v:[],lo:0};const a=r.map(s=>day(s.d)),lo=Math.min(...a),v=Array(Math.max(...a)-lo+1).fill(0);r.forEach((s,i)=>v[a[i]-lo]+=s[m]);return{x:v.map((_,i)=>iso(lo+i)),v,lo}}
 const ema=(v,t)=>{let e=0;return v.map(x=>e+=(x-e)/t)},roll=(v,k)=>v.map((_,i)=>{let s=0;for(let j=Math.max(0,i-k+1);j<=i;j++)s+=v[j];return s});
 function weekly(c,m){const d=daily(c,m),w=new Map();d.v.forEach((x,i)=>{const k=mon(d.lo+i);w.set(k,(w.get(k)||0)+x)});return w}
+function weeklyStats(c,m){const d=daily(c,m),g=new Map();
+ d.v.forEach((x,i)=>{const k=mon(d.lo+i);(g.get(k)||g.set(k,[]).get(k)).push(x)});
+ return [...g.entries()].sort((a,b)=>a[0]-b[0]).map(([k,v])=>({k,label:iso(k),sum:v.reduce((a,b)=>a+b,0),mono:std(v)?avg(v)/std(v):null}))}
+function monthly(c,m){const d=daily(c,m),o=new Map();d.v.forEach((x,i)=>{const k=iso(d.lo+i).slice(0,7);o.set(k,(o.get(k)||0)+x)});return o}
 const cat=t=>CAT.findIndex(c=>t<c[1]),ftp=c=>of(c).find(s=>s.FTP)?.FTP,pds=c=>of(c)[0].poids;
-function mmp(c){const o={};for(const k in DUR)o[k]=Math.max(...of(c).map(s=>s[k]).filter(v=>v!=null))/pds(c);return o}
 const hoo=c=>D.hooper.filter(h=>h.cycliste==c&&h.hooper_index!=null).sort((a,b)=>a.date<b.date?-1:1);
+const inten=r=>r==null?null:r<=2?0:r<=4?1:r<=6?2:r<=8?3:4;
 
-function eq(){const m=F('met'),C=cys(),mc=m=='TSS'?COL.TSS:COL[m];
+function eq(){const m=F('met'),C=cys();
  let h='<table><tr><th>Cycliste</th><th>Séances</th><th>FTP (W)</th><th>FTP (W/kg)</th><th>TSS médian</th><th>TRIMP moy.</th><th>Hooper moy.</th><th>CTL max</th><th>Profil</th></tr>';
  C.forEach(c=>{const r=of(c),d=daily(c,m),sc=D.scores.find(s=>s.cycliste==c);
-  h+=`<tr><td>${c}</td><td>${r.length}</td><td>${fx(ftp(c))}</td><td>${fx(ftp(c)/pds(c),2)}</td><td>${fx(med(r.map(s=>s.TSS).filter(v=>v!=null)))}</td><td>${fx(avg(r.map(s=>s.trimp_edwards).filter(v=>v!=null)))}</td><td>${fx(avg(hoo(c).map(x=>x.hooper_index)),1)}</td><td>${fx(Math.max(...ema(d.v,+F('tc'))))}</td><td><span class="badge">${sc?sc.profil:'–'}</span></td></tr>`});
+  h+=`<tr><td>${c}</td><td>${r.length}</td><td>${fx(ftp(c))}</td><td>${fx(ftp(c)/pds(c),2)}</td><td>${fx(med(r.map(s=>s.TSS).filter(v=>v!=null)))}</td><td>${fx(avg(r.map(s=>s.trimp_edwards).filter(v=>v!=null)))}</td><td>${fx(avg(hoo(c).map(x=>x.hooper_index)),1)}</td><td>${fx(d.v.length?Math.max(...ema(d.v,+F('tc'))):NaN)}</td><td><span class="badge">${sc?sc.profil:'–'}</span></td></tr>`});
  $('tbl').innerHTML=(h+'</table>').replace('CTL max','CTL max ('+LB[m]+')');
- P('pd',C.map(c=>({x:Object.keys(DUR).map(k=>DUR[k]),y:Object.values(mmp(c)),name:c,mode:'lines+markers',text:Object.keys(DUR),hovertemplate:'%{text} : %{y:.2f} W/kg'})),L({xaxis:{type:'log',tickvals:Object.values(DUR),ticktext:Object.keys(DUR),title:'Durée'},yaxis:{title:'W/kg'}}));
- const K=['sprinteur','puncheur','grimpeur','rouleur'],sc=C.map(c=>D.scores.find(s=>s.cycliste==c)||{});
- P('sc',[{type:'heatmap',z:sc.map(s=>K.map(k=>s[k])),x:K,y:C.map((c,i)=>c+' → '+(sc[i].profil||'')),zmin:-2,zmax:2,colorscale:[[0,'#d73027'],[0.5,'#ffffbf'],[1,'#1a9850']],text:sc.map(s=>K.map(k=>fx(s[k],1))),texttemplate:'%{text}',colorbar:{title:'σ'}}],L({margin:{t:10,r:10,b:30,l:190}}));
  const W=C.map(c=>weekly(c,m)),wk=[...new Set(W.flatMap(w=>[...w.keys()]))].sort((a,b)=>a-b);
  P('hm',[{type:'heatmap',z:W.map(w=>wk.map(k=>w.get(k)??null)),x:wk.map(iso),y:C,colorscale:'YlOrRd',reversescale:true,colorbar:{title:LB[m]}}],L({margin:{t:10,r:10,b:40,l:130}}));
- const q=C.map(c=>({c,x:avg(of(c).map(s=>s.trimp_edwards).filter(v=>v!=null)),y:avg(hoo(c).map(h=>h.hooper_index))}));
- P('qd',[{x:q.map(p=>p.x),y:q.map(p=>p.y),text:C,mode:'markers+text',textposition:'top center',marker:{size:14,color:COL.trimp_edwards}}],L({xaxis:{title:'TRIMP moyen / séance'},yaxis:{title:'Hooper moyen'},shapes:[{type:'line',x0:med(q.map(p=>p.x)),x1:med(q.map(p=>p.x)),yref:'paper',y0:0,y1:1,line:{dash:'dash',color:'#999'}},{type:'line',y0:med(q.map(p=>p.y)),y1:med(q.map(p=>p.y)),xref:'paper',x0:0,x1:1,line:{dash:'dash',color:'#999'}}]}));
+ const q=C.map(c=>({x:avg(of(c).map(s=>s.trimp_edwards).filter(v=>v!=null)),y:avg(hoo(c).map(h=>h.hooper_index))}));
+ P('qd',[{x:q.map(p=>p.x),y:q.map(p=>p.y),text:C,mode:'markers+text',textposition:'top center',marker:{size:14,color:COL.trimp_edwards}}],L({xaxis:{title:'TRIMP moyen / séance'},yaxis:{title:'Hooper moyen'}}));
  const sh=C.map(c=>{const n=Array(5).fill(0);of(c).forEach(s=>{if(s.TSS>0)n[cat(s.TSS)]++});const t=n.reduce((a,b)=>a+b,0)||1;return n.map(v=>v/t*100)});
  P('cl',CAT.map((k,i)=>({type:'bar',name:k[0],x:C,y:sh.map(r=>r[i]),marker:{color:CATC[i]}})),L({barmode:'stack',yaxis:{title:'% des séances'}}))}
 
 function msg(){const m=F('met'),C=cys(),tc=+F('tc');
  const tot=C.map(c=>({c,v:daily(c,m).v.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.v-a.v);
- const cm=C.map(c=>({c,v:Math.max(...ema(daily(c,m).v,tc))})).sort((a,b)=>b.v-a.v);
+ const cm=C.map(c=>({c,v:daily(c,m).v.length?Math.max(...ema(daily(c,m).v,tc)):0})).sort((a,b)=>b.v-a.v);
  const hh=C.map(c=>({c,y:avg(hoo(c).map(h=>h.hooper_index))})).filter(p=>!isNaN(p.y)).sort((a,b)=>b.y-a.y);
  const t=[`Charge cumulée la plus élevée (${LB[m]}) : <b>${tot[0].c}</b> ; la plus faible : <b>${tot.at(-1).c}</b>.`,
   `CTL maximale la plus haute (${LB[m]}) : <b>${cm[0].c}</b> (${fx(cm[0].v)}).`,
   hh.length?`Hooper moyen le moins favorable : <b>${hh[0].c}</b> (${fx(hh[0].y,1)}).`:''].filter(Boolean);
  $('msg').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
 
-function ci(){
- const c=F('cyc'),m=F('met'),r=of(c),d=daily(c,m),tc=+F('tc'),ta=+F('ta');
- const ct=ema(d.v,tc),at=ema(d.v,ta),tb=ct.map((v,i)=>v-at[i]);
- const k=[['Séances',r.length],['FTP (W)',fx(ftp(c))],['FTP (W/kg)',fx(ftp(c)/pds(c),2)],['CTL (dernier jour)',fx(ct.at(-1))],['ATL (dernier jour)',fx(at.at(-1))],['TSB (dernier jour)',fx(tb.at(-1))],['Profil',(D.scores.find(s=>s.cycliste==c)||{}).profil||'–']];
- $('kp').innerHTML=k.map(a=>`<div class="kpi"><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
+async function streams(c){if(ST[c])return ST[c];if(D.demo){ST[c]={};of(c).forEach(s=>ST[c][s.fichier]=synth(c));return ST[c]}const r=await fetch('streams/'+encodeURIComponent(c)+'.json');if(!r.ok)throw new Error('Séries indisponibles pour '+c);ST[c]=await r.json();return ST[c]}
 
- const shapes=[],notes=[];
- if(d.x.length){
-  shapes.push({type:'rect',xref:'x',yref:'paper',x0:d.x[0],x1:iso(d.lo+tc),y0:0,y1:1,fillcolor:'rgba(120,120,120,.18)',line:{width:0}});
-  notes.push({x:iso(d.lo+tc/2),y:1,xref:'x',yref:'paper',text:'CTL en cours de stabilisation',showarrow:false,font:{size:10,color:'#667085'}});
- }
- if(m=='TSS')shapes.push({type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:Math.min(-20,...tb),y1:-20,fillcolor:'rgba(214,39,40,.10)',line:{width:0}});
- P('pmc',[{x:d.x,y:ct,name:'CTL (forme)',line:{color:COL.ctl}},{x:d.x,y:at,name:'ATL (fatigue)',line:{color:COL.atl}},{x:d.x,y:tb,name:'TSB (fraîcheur)',line:{color:COL.tsb},fill:'tozeroy',fillcolor:'rgba(84,162,59,.12)'}],
-  L({legend:{orientation:'h',y:1.12},margin:{t:50,r:20,b:40,l:55},hovermode:'x unified',yaxis:{title:LB[m]},shapes:shapes,annotations:notes,xaxis:{rangeslider:{visible:true,thickness:.06}}}));
+async function ext(){
+ const c=F('cyc'),r=of(c).filter(s=>s.d).sort((a,b)=>a.d<b.d?1:-1),ss=$('sesE'),cur=ss.value;
+ ss.innerHTML=r.map(s=>`<option value="${s.fichier}">${s.d} · ${fx(s.duree_h*60)} min · ${fx(s.km)} km</option>`).join('');
+ if([...ss.options].some(o=>o.value==cur))ss.value=cur;
+ const s=r.find(x=>x.fichier==ss.value)||r[0];if(!s)return;
+ const kp=[['Durée',fx(s.duree_h*60)+' min'],['Distance',fx(s.km)+' km'],['NP',fx(s.NP)+' W'],['IF',fx(s.IF,2)],['TSS',fx(s.TSS)],['Énergie',fx(s.energie_kJ)+' kJ'],['D+',fx(s.D_plus)+' m']];
+ $('kpe').innerHTML=kp.map(a=>`<div class="kpi"><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
+ const zm=[s.min_Z1,s.min_Z2,s.min_Z3,s.min_Z4,s.min_Z5];
+ P('pz',[{type:'bar',x:['Z1','Z2','Z3','Z4','Z5'],y:zm,marker:{color:['#9ecae1','#6baed6','#fdae6b','#f16913','#a63603']},text:zm.map(v=>fx(v)+' min'),textposition:'outside'}],L({yaxis:{title:'Minutes'}}));
+ P('en',[{type:'bar',x:['Énergie mécanique'],y:[s.energie_kJ],marker:{color:COL.TSS},text:[fx(s.energie_kJ)+' kJ'],textposition:'outside',width:[.4]}],L({yaxis:{title:'kJ'}}));
+ P('tss',[{type:'bar',x:r.map(x=>x.d).reverse(),y:r.map(x=>x.TSS).reverse(),marker:{color:COL.TSS}}],L({yaxis:{title:'TSS'}}));
+ let st;try{st=(await streams(c))[s.fichier]}catch(e){st=null}
+ if(st&&st.alt&&st.alt.some(v=>v!=null)){
+  P('alt',[{x:st.km,y:st.alt,mode:'lines',fill:'tozeroy',line:{color:'#2a7f78',width:1.5},fillcolor:'rgba(42,127,120,.15)'}],L({xaxis:{title:'Distance (km)'},yaxis:{title:'Altitude (m)'}}));
+ }else{P('alt',[],L({annotations:[{text:'Altitude non disponible',showarrow:false}]}));}
+ if(st&&st.lat&&st.lat.some(v=>v!=null)){
+  const lat=st.lat.filter(v=>v!=null),lon=st.lon.filter(v=>v!=null);
+  P('map',[{type:'scattermapbox',mode:'lines',lat:st.lat,lon:st.lon,line:{color:'#E45756',width:3},hoverinfo:'skip'}],
+   L({mapbox:{style:'open-street-map',center:{lat:avg(lat),lon:avg(lon)},zoom:11},margin:{t:0,r:0,b:0,l:0}}));
+ }else{P('map',[],L({annotations:[{text:'Trace GPS non disponible',showarrow:false}]}));}
+}
 
- const w=weekly(c,m),wx=[...w.keys()].sort((a,b)=>a-b),r7=roll(d.v,7),r28=roll(d.v,28),ac=d.v.map((_,i)=>i>=27&&r28[i]>0?r7[i]/(r28[i]/4):null);
- P('wk',[{type:'bar',x:wx.map(iso),y:wx.map(q=>w.get(q)),name:'Charge hebdo',marker:{color:m=='TSS'?COL.TSS:COL[m]},opacity:.8},{x:d.x,y:ac,name:'ACWR',yaxis:'y2',line:{color:'#222',width:1.5}}],
-  L({margin:{t:20,r:60,b:70,l:55},yaxis:{title:LB[m]},yaxis2:{overlaying:'y',side:'right',range:[0,2.5],title:'ACWR',showgrid:false},shapes:[{type:'rect',yref:'y2',xref:'paper',x0:0,x1:1,y0:.8,y1:1.3,fillcolor:'rgba(84,162,59,.15)',line:{width:0}}]}));
+async function interne(){
+ const c=F('cyc'),r=of(c).filter(s=>s.d).sort((a,b)=>a.d<b.d?1:-1),ss=$('sesI'),cur=ss.value;
+ ss.innerHTML=r.map(s=>`<option value="${s.fichier}">${s.d} · ${fx(s.trimp_edwards)} TRIMP</option>`).join('');
+ if([...ss.options].some(o=>o.value==cur))ss.value=cur;
+ const s=r.find(x=>x.fichier==ss.value)||r[0];if(!s)return;
+ const kp=[['Durée',fx(s.duree_h*60)+' min'],['FC moyenne',fx(s.fc_moy)+' bpm'],['TRIMP Banister',fx(s.trimp_banister)],['TRIMP Edwards',fx(s.trimp_edwards)],['RPE',fx(s.rpe)],['sRPE',fx(s.srpe)],['Lactate',fx(s.lactate,1)+' mmol/L']];
+ $('kpi').innerHTML=kp.map(a=>`<div class="kpi"><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
 
- const sp=r.filter(s=>s.trimp_edwards!=null&&s.srpe!=null);
- P('sp',[{type:'scatter',mode:'markers',x:sp.map(s=>s.trimp_edwards),y:sp.map(s=>s.srpe),text:sp.map(s=>`${s.d}<br>RPE ${s.rpe} · lactate ${s.lactate??'–'}`),marker:{size:8,color:sp.map(s=>s.lactate),colorscale:[[0,'#fee6ce'],[1,'#a63603']],showscale:true,colorbar:{title:'lactate'}}}],
-  L({xaxis:{title:'TRIMP Edwards'},yaxis:{title:'sRPE (UA)'}}));
+ const temps=[s.min_sous_Z1,s.min_Z1,s.min_Z2,s.min_Z3,s.min_Z4,s.min_Z5].map(v=>v||0);
+ const tot=temps.reduce((a,b)=>a+b,0)||1;
+ const pts=temps.map((v,i)=>v*i);
+ P('znT',[{type:'bar',orientation:'h',x:temps,y:ZNOM,marker:{color:ZCOL},text:temps.map((v,i)=>`${fx(v)} (${fx(v/tot*100)}%)`),textposition:'outside'}],L({margin:{t:10,r:10,b:40,l:110},xaxis:{title:'Minutes'}}));
+ P('znP',[{type:'bar',orientation:'h',x:pts,y:ZNOM,marker:{color:ZCOL},text:pts.map((v,i)=>`${fx(v)} (${fx(v/(pts.reduce((a,b)=>a+b,0)||1)*100)}%)`),textposition:'outside'}],L({margin:{t:10,r:10,b:40,l:110},xaxis:{title:'Points de TRIMP'}}));
+
+ let st;try{st=(await streams(c))[s.fichier]}catch(e){st=null}
+ const shp=[],ann=[];
+ const fcm=s.fc_max||190;
+ for(let i=0;i<5;i++){const a=(.5+.1*i)*fcm,b=(.6+.1*i)*fcm;
+  shp.push({type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:a,y1:b,fillcolor:ZCOL[i+1],opacity:.22,line:{width:0}});
+  ann.push({xref:'paper',x:0.01,y:(a+b)/2,text:'Z'+(i+1),showarrow:false,font:{size:10,color:'#555'}});}
+ if(st&&st.hr&&st.hr.some(v=>v>0)){
+  const t=st.t.map(v=>v/60),hr=st.hr;
+  P('fchr',[{x:t,y:hr,mode:'lines',line:{color:'#111',width:.9},name:'FC'}],L({shapes:shp,annotations:ann,xaxis:{title:'Temps (min)'},yaxis:{title:'FC (bpm)',range:[Math.max(40,Math.min(...hr.filter(v=>v>0))-5),fcm*1.02]},showlegend:false}));
+ }else{P('fchr',[],L({annotations:[{text:'FC non disponible',showarrow:false}]}));}
+
+ const ri=r.filter(x=>x.rpe!=null);
+ const cnt=Array(5).fill(0);ri.forEach(x=>cnt[inten(x.rpe)]++);
+ const part=cnt.map(v=>v/(cnt.reduce((a,b)=>a+b,0)||1)*100);
+ const dm=INTENS.map((_,i)=>avg(ri.filter(x=>inten(x.rpe)==i).map(x=>x.duree_h*60)));
+ const lm=INTENS.map((_,i)=>avg(ri.filter(x=>inten(x.rpe)==i&&x.lactate!=null).map(x=>x.lactate)));
+ P('rpecl',[{type:'bar',x:INTENS,y:part,marker:{color:COL.srpe},
+   text:dm.map(v=>isNaN(v)?'':fx(v)+' min'),textposition:'inside',insidetextanchor:'middle',insidetextfont:{color:'#fff'},
+   customdata:lm,hovertemplate:'%{x} : %{y:.1f}%<br>lactate moyen %{customdata:.1f}<extra></extra>'}],
+  L({yaxis:{title:'Part des séances (%)'},annotations:lm.map((v,i)=>isNaN(v)?null:{x:INTENS[i],y:part[i],text:'lactate '+fx(v,1),showarrow:false,yshift:12,font:{size:10,color:COL.lac}}).filter(Boolean)}));
+
+ const ws=weeklyStats(c,'srpe'),wb=weeklyStats(c,'trimp_banister');
+ P('hsrpe',[{type:'bar',x:ws.map(w=>w.label),y:ws.map(w=>w.sum),name:'sRPE',marker:{color:COL.srpe}},
+   {type:'scatter',mode:'lines+markers',x:wb.map(w=>w.label),y:wb.map(w=>w.sum),name:'TRIMP Banister',yaxis:'y2',line:{color:COL.trimp_banister,width:2},marker:{size:5}}],
+  L({yaxis:{title:'sRPE hebdo (UA)'},yaxis2:{overlaying:'y',side:'right',title:'TRIMP Banister',showgrid:false},legend:{orientation:'h',y:1.1}}));
+ const ws2=ws.map(w=>({...w,strain:w.mono!=null?w.sum*w.mono:null}));
+ P('strain',[{type:'bar',x:ws2.map(w=>w.label),y:ws2.map(w=>w.strain),marker:{color:ws2.map(w=>w.mono!=null&&w.mono>2?'#d62728':'#2ca02c')},opacity:.65,name:'Strain'},
+   {type:'scatter',mode:'lines+markers',x:ws2.map(w=>w.label),y:ws2.map(w=>w.mono),name:'Monotonie',yaxis:'y2',line:{color:'#111',width:1.5},marker:{size:4}}],
+  L({yaxis:{title:'Strain (UA)'},yaxis2:{overlaying:'y',side:'right',title:'Monotonie',showgrid:false},shapes:[{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:2,y1:2,line:{dash:'dash',color:'#888'}}],legend:{orientation:'h',y:1.1}}));
+ const d=daily(c,'srpe'),r7=roll(d.v,7),r28=roll(d.v,28),ac=d.v.map((_,i)=>i>=27&&r28[i]>0?r7[i]/(r28[i]/4):null);
+ P('acwr',[{x:d.x,y:ac,mode:'lines',line:{color:'#111',width:1.3}}],L({yaxis:{title:'ACWR (sRPE)'},shapes:[{type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:.8,y1:1.3,fillcolor:'rgba(44,160,44,.15)',line:{width:0}}]}));
+
+ const sc=(col,id,lab)=>{const p=r.filter(x=>x[col]!=null&&x.srpe!=null);
+  const xs=p.map(x=>x[col]),ys=p.map(x=>x.srpe);
+  const tr=[{x:xs,y:ys,mode:'markers',marker:{size:7,color:COL[col],opacity:.65},text:p.map(x=>x.d),hovertemplate:'%{text}<br>%{x:.0f} · %{y:.0f}<extra></extra>'}];
+  if(xs.length>2&&std(xs)>0){const k=polyfit(xs,ys),gx=[Math.min(...xs),Math.max(...xs)];
+   tr.push({x:gx,y:gx.map(v=>k[0]*v+k[1]),mode:'lines',line:{color:'#111',width:1.2},hoverinfo:'skip'});}
+  P(id,tr,L({xaxis:{title:lab},yaxis:{title:'sRPE (UA)'},title:{text:'ρ = '+fx(spearman(xs,ys),2)+' · n = '+xs.length,font:{size:12}},showlegend:false}));};
+ sc('trimp_banister','tb','TRIMP Banister');sc('trimp_edwards','te','TRIMP Edwards');
+
+ const la=r.filter(x=>x.lactate!=null&&x.rpe!=null);
+ P('lac',[{x:la.map(x=>x.rpe),y:la.map(x=>x.lactate),mode:'markers',marker:{size:9,color:COL.lac,opacity:.65},text:la.map(x=>x.d),hovertemplate:'%{text}<br>RPE %{x} · %{y:.1f} mmol/L<extra></extra>'}],
+  L({xaxis:{title:'RPE (CR-10)'},yaxis:{title:'Lactate (mmol/L)'},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:4,y1:4,line:{dash:'dash',color:'#888'}}],title:{text:'ρ = '+fx(spearman(la.map(x=>x.rpe),la.map(x=>x.lactate)),2)+' · n = '+la.length,font:{size:12}}}));
+ const ll=r.filter(x=>x.lactate!=null).sort((a,b)=>a.d<b.d?-1:1),lr=roll(ll.map(x=>x.lactate),10).map((v,i)=>v/Math.min(i+1,10));
+ P('lact',[{x:ll.map(x=>x.d),y:ll.map(x=>x.lactate),mode:'markers',marker:{size:7,color:COL.lac,opacity:.55},name:'Lactate'},{x:ll.map(x=>x.d),y:lr,mode:'lines',line:{color:'#111',width:1.6},name:'Moyenne mobile (10 séances)'}],L({yaxis:{title:'Lactate (mmol/L)'}}));
 
  const h=hoo(c),hm=roll(h.map(x=>x.hooper_index),7).map((v,i)=>v/Math.min(i+1,7));
- P('ho',[{x:h.map(x=>x.date),y:h.map(x=>x.hooper_index),name:'Hooper',mode:'markers',marker:{color:COL.hoo,size:5}},{x:h.map(x=>x.date),y:hm,name:'Moyenne 7 j',line:{color:'#2a7f78',width:2}}],
-  L({yaxis:{title:'Indice de Hooper'}}));
+ P('ho',[{x:h.map(x=>x.date),y:h.map(x=>x.hooper_index),name:'Hooper',mode:'markers',marker:{color:COL.hoo,size:5}},{x:h.map(x=>x.date),y:hm,name:'Moyenne 7 j',line:{color:'#2a7f78',width:2}}],L({yaxis:{title:'Indice de Hooper (4–28)'}}));
+ const ds=daily(c,'srpe'),mapD=new Map(ds.x.map((x,i)=>[x,ds.v[i]]));
+ const hp=h.map(x=>{const p=new Date(Date.parse(x.date)-DAY).toISOString().slice(0,10);return{v:mapD.get(p),h:x.hooper_index}}).filter(p=>p.v!=null);
+ P('hov',[{x:hp.map(p=>p.v),y:hp.map(p=>p.h),mode:'markers',marker:{size:8,color:COL.hoo,opacity:.6}}],L({xaxis:{title:'sRPE de la veille (UA)'},yaxis:{title:'Hooper du jour'},title:{text:'ρ = '+fx(spearman(hp.map(p=>p.v),hp.map(p=>p.h)),2),font:{size:12}}}));
 
- const sc=D.scores.find(s=>s.cycliste==c),K=['sprinteur','puncheur','grimpeur','rouleur'];
- P('rd',[{type:'scatterpolar',r:sc?[...K.map(a=>sc[a]),sc[K[0]]]:[],theta:[...K,K[0]],fill:'toself',line:{color:COL.srpe}}],
-  L({polar:{radialaxis:{range:[-2,2]}},showlegend:false,margin:{t:30,b:30,l:50,r:50}}));
-
- const ss=$('ses'),cur=ss.value;
- ss.innerHTML=r.filter(x=>x.min_Z1!=null).map(x=>`<option>${x.d}</option>`).join('');
- if([...ss.options].some(o=>o.value==cur))ss.value=cur;
- ses();
+ let th='<table><tr><th>Cycliste</th><th>Séances</th><th>Durée moy. (min)</th><th>FC moy.</th><th>sRPE hebdo moy.</th><th>TRIMP B. hebdo</th><th>Monotonie</th><th>% sem. > 2</th><th>% ACWR hors 0,8–1,3</th><th>Lactate moy.</th><th>ρ TRIMP–sRPE</th><th>ρ lactate–RPE</th></tr>';
+ cys().forEach(cc=>{const rr=of(cc),w=weeklyStats(cc,'srpe').filter(x=>x.sum>0),wb2=weeklyStats(cc,'trimp_banister');
+  const dd=daily(cc,'srpe'),a7=roll(dd.v,7),a28=roll(dd.v,28),acw=dd.v.map((_,i)=>i>=27&&a28[i]>0?a7[i]/(a28[i]/4):null).filter(v=>v!=null);
+  const mono=w.map(x=>x.mono).filter(v=>v!=null);
+  th+=`<tr><td>${cc}</td><td>${rr.length}</td><td>${fx(avg(rr.map(x=>x.duree_h*60)))}</td><td>${fx(avg(rr.map(x=>x.fc_moy).filter(v=>v!=null)))}</td><td>${fx(avg(w.map(x=>x.sum)))}</td><td>${fx(avg(wb2.map(x=>x.sum)))}</td><td>${fx(avg(mono),2)}</td><td>${fx(mono.filter(v=>v>2).length/(mono.length||1)*100)}</td><td>${fx(acw.filter(v=>v<.8||v>1.3).length/(acw.length||1)*100)}</td><td>${fx(avg(rr.map(x=>x.lactate).filter(v=>v!=null)),1)}</td><td>${fx(spearman(rr.map(x=>x.trimp_banister),rr.map(x=>x.srpe)),2)}</td><td>${fx(spearman(rr.map(x=>x.lactate),rr.map(x=>x.rpe)),2)}</td></tr>`});
+ $('tblint').innerHTML=th+'</table>';
 }
-function ses(){const x=of(F('cyc')).find(s=>s.d==F('ses')&&s.min_Z1!=null);if(!x)return;
- $('sd').textContent=`Durée ${fx(x.duree_h*60)} min · NP ${fx(x.NP)} W · TSS ${fx(x.TSS)} · TRIMP ${fx(x.trimp_edwards)} · RPE ${fx(x.rpe)} · lactate ${fx(x.lactate,1)} mmol/L`;
- const Z=[1,2,3,4,5].map(i=>x['min_Z'+i]||0);
- P('zn',[{type:'bar',x:['Z1','Z2','Z3','Z4','Z5'],y:Z,marker:{color:['#9ecae1','#6baed6','#fdae6b','#f16913','#a63603']},text:Z.map(v=>fx(v)+' min'),textposition:'outside'}],L({yaxis:{title:'Minutes en zone de FC'}}))}
+function polyfit(x,y){const n=x.length,mx=avg(x),my=avg(y);let num=0,den=0;for(let i=0;i<n;i++){num+=(x[i]-mx)*(y[i]-my);den+=(x[i]-mx)**2}const b=den?num/den:0;return[b,my-b*mx]}
 
-function demo(){let a=7;const R=()=>(a=(a*1664525+1013904223)%4294967296)/4294967296,W=[76,63,70,58,66],sess=[],hoop=[],sc=[];
+function suivi(){
+ const c=F('cyc'),m=F('met'),d=daily(c,m),tc=+F('tc'),ta=+F('ta');
+ const ct=ema(d.v,tc),at=ema(d.v,ta),tb=ct.map((v,i)=>v-at[i]);
+ const shapes=[];
+ if(d.x.length)shapes.push({type:'rect',xref:'x',yref:'paper',x0:d.x[0],x1:iso(d.lo+tc),y0:0,y1:1,fillcolor:'rgba(120,120,120,.18)',line:{width:0}});
+ if(m=='TSS'&&tb.length)shapes.push({type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:Math.min(-20,...tb),y1:-20,fillcolor:'rgba(214,39,40,.10)',line:{width:0}});
+ P('pmc',[{x:d.x,y:ct,name:'CTL (forme)',line:{color:COL.ctl}},{x:d.x,y:at,name:'ATL (fatigue)',line:{color:COL.atl}},{x:d.x,y:tb,name:'TSB (fraîcheur)',line:{color:COL.tsb},fill:'tozeroy',fillcolor:'rgba(84,162,59,.12)'}],L({legend:{orientation:'h',y:1.12},margin:{t:50,r:20,b:40,l:55},hovermode:'x unified',yaxis:{title:LB[m]},shapes:shapes,xaxis:{rangeslider:{visible:true,thickness:.06}}}));
+ const w=weekly(c,m),wx=[...w.keys()].sort((a,b)=>a-b),r7=roll(d.v,7),r28=roll(d.v,28),ac=d.v.map((_,i)=>i>=27&&r28[i]>0?r7[i]/(r28[i]/4):null);
+ P('wk',[{type:'bar',x:wx.map(iso),y:wx.map(q=>w.get(q)),name:'Charge hebdo',marker:{color:m=='TSS'?COL.TSS:COL[m]},opacity:.8},{x:d.x,y:ac,name:'ACWR',yaxis:'y2',line:{color:'#222',width:1.5}}],L({margin:{t:20,r:60,b:70,l:55},yaxis:{title:LB[m]},yaxis2:{overlaying:'y',side:'right',range:[0,2.5],title:'ACWR',showgrid:false},shapes:[{type:'rect',yref:'y2',xref:'paper',x0:0,x1:1,y0:.8,y1:1.3,fillcolor:'rgba(84,162,59,.15)',line:{width:0}}]}));
+ const mo=monthly(c,m),mk=[...mo.keys()].sort();
+ P('mois',[{type:'bar',x:mk,y:mk.map(k=>mo.get(k)),marker:{color:m=='TSS'?COL.TSS:COL[m]}}],L({yaxis:{title:LB[m]+' par mois'}}));
+}
+
+function profil(){
+ const c=F('cyc'),p=D.ppr[c]||{},K=['sprinteur','puncheur','grimpeur','rouleur'];
+ const D2=[['5 s','max_5s'],['1 min','max_1min'],['3 min','max_3min'],['5 min','max_5min'],['12 min','max_12min'],['20 min','max_20min']];
+ const wkg=D2.map(a=>p[a[1]]==null?null:p[a[1]]/p.poids);
+ $('kpp').innerHTML=[['Poids',fx(p.poids)+' kg'],['FTP estimée',p.max_20min?fx(.95*p.max_20min)+' W':'–'],['CP (W-t)',p.cp_Wt!=null?fx(p.cp_Wt)+' W':'–'],["W'",p.wp_Wt!=null?fx(p.wp_Wt,1)+' kJ':'–']].map(a=>`<div class="kpi"><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
+ const tr=[{x:D2.map(a=>a[0]),y:wkg,mode:'lines+markers',line:{color:'#8E44AD',width:2},marker:{size:9},text:wkg.map((v,i)=>v==null?'':`${fx(v,2)} W/kg (${fx(p[D2[i][1]])} W)`),hovertemplate:'%{text}<extra></extra>'}];
+ const lay=L({yaxis:{title:'W/kg'},xaxis:{title:'Durée'}});
+ if(p.cp_Wt!=null){lay.shapes=[{type:'line',xref:'paper',x0:0,x1:1,y0:p.cp_Wt/p.poids,y1:p.cp_Wt/p.poids,line:{dash:'dash',color:'#E67E22'}}];
+  lay.annotations=[{xref:'paper',x:.98,y:p.cp_Wt/p.poids,text:`CP ${fx(p.cp_Wt/p.poids,2)} W/kg`,showarrow:false,font:{color:'#E67E22'},yshift:12,xanchor:'right'}]}
+ P('ppr',tr,lay);
+ const mo=D.mensuel[c]||[];
+ P('moysc',[{x:mo.map(x=>x.mois),y:mo.map(x=>x.pma5),name:'PMA (5 min)',mode:'lines+markers',line:{color:'#C0392B',width:2}},{x:mo.map(x=>x.mois),y:mo.map(x=>x.seuil20),name:'Seuil (20 min)',mode:'lines+markers',line:{color:'#2980B9',width:2}}],L({yaxis:{title:'W/kg'},legend:{orientation:'h',y:1.1}}));
+ const C=cys();
+ P('pd',C.map(x=>({x:Object.values(DUR),y:Object.keys(DUR).map(k=>{const q=D.ppr[x];return q&&q['max_'+k]!=null?q['max_'+k]/q.poids:null}),name:x,mode:'lines+markers',text:Object.keys(DUR),hovertemplate:'%{text} : %{y:.2f} W/kg'})),L({xaxis:{type:'log',tickvals:Object.values(DUR),ticktext:Object.keys(DUR),title:'Durée'},yaxis:{title:'W/kg'}}));
+ const scc=C.map(x=>D.scores.find(s=>s.cycliste==x)||{});
+ P('sc',[{type:'heatmap',z:scc.map(s=>K.map(k=>s[k])),x:K,y:C,zmin:-2,zmax:2,colorscale:[[0,'#d73027'],[0.5,'#ffffbf'],[1,'#1a9850']],text:scc.map(s=>K.map(k=>fx(s[k],1))),texttemplate:'%{text}',colorbar:{title:'σ'}}],L({margin:{t:10,r:10,b:30,l:130}}));
+ const sc=D.scores.find(s=>s.cycliste==c);
+ P('rd',[{type:'scatterpolar',r:sc?[...K.map(a=>sc[a]),sc[K[0]]]:[],theta:[...K,K[0]],fill:'toself',line:{color:COL.srpe}}],L({polar:{radialaxis:{range:[-2,2]}},showlegend:false,margin:{t:30,b:30,l:50,r:50}}));
+}
+
+function demo(){let a=7;const R=()=>(a=(a*1664525+1013904223)%4294967296)/4294967296,W=[76,63,70,58,66],sess=[],hoop=[],sc=[],ppr={},men={};
  for(let k=0;k<5;k++){const c=`cyclist${k+1}_${W[k]}kg`,w=W[k],f=(3.4+R()*.9)*w,sp=.7+R()*.6;
   for(let n=0;n<365;n++){const ld=1+.45*Math.sin((n+k*9)/30*Math.PI*2),dt=iso(18993+n);
-   hoop.push({cycliste:c,date:dt,hooper_index:Math.round(Math.min(28,Math.max(4,9+ld*3+R()*6))),sommeil:3,stress:3,fatigue:3,courbatures:3});
-   if(R()>.62||n%7==6&&R()>.3)continue;
-   const h=.8+R()*2.8*ld/1.4,IF=Math.min(1.05,.55+R()*.4*ld/1.2),np=IF*f*.95,tss=h*IF*IF*100,rpe=Math.max(1,Math.min(10,Math.round(IF*8+R()*2-.5))),z=[.1,.35,.3,.18,.07].map((p,i)=>p*h*60*(i==4?IF:1));
-   const o={cycliste:c,d:dt,poids:w,duree_h:h,NP:np,FTP:f*.95,IF,TSS:tss,trimp_edwards:z.reduce((s,v,i)=>s+v*(i+1),0),srpe:rpe*h*60,rpe,lactate:+(1+IF*4*R()).toFixed(1)};
-   z.forEach((v,i)=>o['min_Z'+(i+1)]=v);[4.8*sp,3.7*sp,2.6,1.9,1.35,1.05].forEach((v,i)=>o[Object.keys(DUR)[i]]=f*v*(.8+.2*R()));sess.push(o)}
-  const s={cycliste:c,sprinteur:R()*3-1.5,puncheur:R()*3-1.5,grimpeur:R()*3-1.5,rouleur:R()*3-1.5};s.profil=Object.keys(s).slice(1).sort((x,y)=>s[y]-s[x])[0];sc.push(s)}
- return{sessions:sess,hooper:hoop,scores:sc}}
+   hoop.push({cycliste:c,date:dt,hooper_index:Math.round(Math.min(28,Math.max(4,9+ld*3+R()*6)))});
+   if(R()>.62)continue;
+   const h=.8+R()*2.8*ld/1.4,IF=Math.min(1.05,.55+R()*.4*ld/1.2),tss=h*IF*IF*100,rpe=Math.max(1,Math.min(10,Math.round(IF*8+R()*2-.5))),z=[2,6,10,14,18].map((q,i)=>q*h*.35);
+   const o={cycliste:c,d:dt,fichier:c+'_'+dt,poids:w,duree_h:h,km:+(h*30).toFixed(1),NP:IF*f*.95,FTP:f*.95,IF,TSS:tss,
+     trimp_edwards:z.reduce((s,v,i)=>s+v*(i+1),0),trimp_banister:z.reduce((s,v,i)=>s+v*1.3,0),
+     fc_moy:Math.round(120+IF*40+R()*10),fc_max:Math.round(182+R()*8),min_sous_Z1:+(3+R()*5).toFixed(1),
+     srpe:rpe*h*60,rpe,lactate:+(1+IF*4*R()).toFixed(1),energie_kJ:+(h*IF*f*.95*3.6).toFixed(0),D_plus:Math.round(200+R()*600),vitesse:30};
+   z.forEach((v,i)=>o['min_Z'+(i+1)]=+v.toFixed(1));
+   Object.keys(DUR).forEach((kk,i)=>o[kk]=+((f*[4.8,4,3.2,2.6,2.2,1.9,1.55,1.35][i])*(.85+.15*R())).toFixed(0));sess.push(o)}
+  const s={cycliste:c};['sprinteur','puncheur','grimpeur','rouleur'].forEach(x=>s[x]=+(R()*3-1.5).toFixed(2));
+  s.profil=['sprinteur','puncheur','grimpeur','rouleur'].sort((x,y)=>s[y]-s[x])[0];sc.push(s);
+  const p={poids:w};Object.keys(DUR).forEach(kk=>p['max_'+kk]=+((w*[4.8,4,3.2,2.6,2.2,1.9,1.55,1.35][Object.keys(DUR).indexOf(kk)])*(.85+.15*R())).toFixed(0));
+  p.cp_Wt=p.max_5min*.92;p.wp_Wt=18+R()*6;ppr[c]=p;
+  men[c]=Array.from({length:8},(_,i)=>({mois:'2022-'+String(i+1).padStart(2,'0'),pma5:+(p.max_5min/w*(.85+i*.02)).toFixed(2),seuil20:+(p.max_20min/w*(.85+i*.02)).toFixed(2)}))}
+ return{sessions:sess,hooper:hoop,scores:sc,ppr,mensuel:men,demo:true}}
 
-function init(d,isDemo){D=d;$('demo').hidden=!isDemo;const C=cys();$('cyc').innerHTML=C.map(c=>`<option>${c}</option>`).join('');draw()}
-function draw(){
+function synth(c){const r=of(c),h=r[0]&&r[0].fc_max?r[0].fc_max:190,t=[],w=[],hr=[],alt=[],km=[],lat=[],lon=[],N=200;
+ for(let i=0;i<N;i++){t.push(i*10);const ph=i/N;w.push(Math.round(140+90*Math.sin(ph*6)+30*Math.sin(ph*40)));
+  hr.push(Math.round(h*0.62+h*0.28*Math.abs(Math.sin(ph*3.1))));alt.push(Math.round(180+80*Math.sin(ph*4)+20*Math.sin(ph*9)));
+  km.push(+(ph*70).toFixed(2));lat.push(45.75+0.12*Math.sin(ph*2.2)+0.02*Math.cos(ph*13));lon.push(4.85+0.15*Math.sin(ph*3.1)+0.02*Math.sin(ph*11))}
+ return{t,w,hr,alt,km,lat,lon}}
+
+async function init(d,isDemo){D=d;if(!D.mensuel)D.mensuel={};$('demo').hidden=!isDemo;
+ const C=cys();$('cyc').innerHTML=C.map(c=>`<option>${c}</option>`).join('');
+ await draw()}
+async function draw(){
  try{
   const t=document.querySelector('.tab.on').id;
   $('tcv').textContent=F('tc');$('tav').textContent=F('ta');
-  document.querySelectorAll('.ft,#lc').forEach(e=>e.style.display=t=='ci'?'':'none');
+  document.querySelectorAll('.ft,#lc').forEach(e=>e.style.display=(t=='suivi'||t=='int'||t=='ext'||t=='profil')?'':'none');
+  $('lm').style.display=t=='eq'?'':'none';
   $('err').style.display='none';
   if(t=='eq'){eq();msg();}
-  if(t=='ci')ci();
+  if(t=='ext')await ext();
+  if(t=='int')await interne();
+  if(t=='suivi')suivi();
+  if(t=='profil')profil();
   setTimeout(()=>document.querySelectorAll('.tab.on .js-plotly-plot').forEach(p=>Plotly.Plots.resize(p)),60);
  }catch(e){console.error(e);const b=$('err');b.style.display='block';b.textContent='Erreur : '+e.message}
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');draw()});
-['met','cyc','tc','ta'].forEach(i=>$(i).oninput=draw);$('ses').onchange=ses;
-$('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>init(JSON.parse(t),false))};
-if(window.DATA)init(window.DATA,false);else fetch('data.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>init(d,false)).catch(()=>init(demo(),true));
-window.onresize=()=>{};
+['met','cyc','tc','ta','sesE','sesI'].forEach(i=>{const el=$(i);el.oninput=draw;el.onchange=draw});
+if(window.DATA)init(window.DATA,false);
+else fetch('data.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>init(d,false)).catch(()=>init(demo(),true));
 </script></body></html>
