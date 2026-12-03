@@ -25,7 +25,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 #demo{background:#F58518;color:#fff;border-radius:10px;padding:2px 10px;font-size:12px}
 .m h4{margin:0 0 4px}.m ul{margin:4px 0 0;padding-left:18px}.m li{margin:2px 0}
 #pd,#sc,#qd,#cl,#sp,#ho,#rd,#zn,#pz,#en,#alt,#map,#trimp,#lac,#ppr,#mois,#moysc,#fchr,#znT,#znP,#rpecl,#hsrpe,#strain,#acwr,#tb,#te,#lact,#hov{height:380px}
-#hm{height:340px}#pmc{height:460px}#wk{height:400px}#hsrpe,#strain{height:360px}
+#hm{height:340px}#pmc{height:460px}#wk{height:400px}#hsrpe,#strain{height:360px}#cmp,#ramp,#intho{height:380px}
 #msg{margin:4px 0 0;padding-left:18px}#msg li{margin:3px 0}
 </style></head><body>
 <header><h1>Suivi de la performance et de la charge de travail</h1><span id="demo" hidden>DONNÉES DE DÉMO</span>
@@ -45,12 +45,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 </div>
 <main>
 
-<section class="tab on" id="eq"><div class="grid">
-<div class="card w2"><h3>Messages clés</h3><ul id="msg"></ul></div>
-<div class="card w2"><h3>Tableau comparatif de l’équipe</h3><p class="s">Une ligne par cycliste ; FTP = 0,95 × meilleure puissance 20 min de la saison. La colonne CTL max suit la charge choisie.</p><div id="tbl" style="overflow-x:auto"></div></div>
-<div class="card w2"><h3>Charge hebdomadaire par cycliste</h3><p class="s">Plus foncé = plus de charge. Repérer les semaines de surcharge et les profils peu variés.</p><div id="hm"></div></div>
-<div class="card"><h3>Tolérance à la charge</h3><p class="s">Charge moyenne (TRIMP/séance) vs bien-être moyen (Hooper, plus bas = mieux). Bas-droite = forte charge bien tolérée.</p><div id="qd"></div></div>
-<div class="card"><h3>Répartition de la charge (TSS)</h3><p class="s">Part des séances par classe de charge.</p><div id="cl"></div></div>
+<section class="tab" id="suivi"><div class="grid">
+<div class="card w2"><h3>Forme, fatigue, fraîcheur (CTL / ATL / TSB)</h3><p class="s">Moyennes mobiles exponentielles de la charge quotidienne. Zone grisée : CTL en cours de stabilisation. Zone rouge (TSS uniquement) : TSB &lt; −20, repère indicatif.</p><div id="pmc"></div></div>
+<div class="card w2"><h3>Comparaison des modèles forme-fatigue</h3><p class="s">CTL calculée sur la charge interne (TRIMP) et sur la charge externe (TSS). Deux courbes qui divergent signalent un désaccord entre le coût cardiaque et le coût mécanique.</p><div id="cmp"></div></div>
+<div class="card w2"><h3>Rampe de charge (variation hebdomadaire de la CTL)</h3><p class="s">Écart de CTL sur 7 jours. Une rampe durablement positive signale une progression rapide ; une rampe fortement négative, une décharge.</p><div id="ramp"></div></div>
+<div class="card w2"><h3>Charge hebdomadaire et ratio aigu/chronique</h3><p class="s">Barres : charge par semaine. Ligne : ACWR ; bande verte 0,8–1,3 = progression maîtrisée.</p><div id="wk"></div></div>
+<div class="card w2"><h3>Charge interne et bien-être</h3><p class="s">sRPE cumulé par semaine (barres) et indice de Hooper moyen par semaine (ligne). Les deux devraient évoluer en sens inverse.</p><div id="intho"></div></div>
+<div class="card w2"><h3>Cumul mensuel de charge</h3><p class="s">Charge totale par mois, pour lire les cycles de travail et de récupération.</p><div id="mois"></div></div>
 </div></section>
 
 <section class="tab" id="ext">
@@ -284,8 +285,31 @@ function suivi(){
  if(d.x.length)shapes.push({type:'rect',xref:'x',yref:'paper',x0:d.x[0],x1:iso(d.lo+tc),y0:0,y1:1,fillcolor:'rgba(120,120,120,.18)',line:{width:0}});
  if(m=='TSS'&&tb.length)shapes.push({type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:Math.min(-20,...tb),y1:-20,fillcolor:'rgba(214,39,40,.10)',line:{width:0}});
  P('pmc',[{x:d.x,y:ct,name:'CTL (forme)',line:{color:COL.ctl}},{x:d.x,y:at,name:'ATL (fatigue)',line:{color:COL.atl}},{x:d.x,y:tb,name:'TSB (fraîcheur)',line:{color:COL.tsb},fill:'tozeroy',fillcolor:'rgba(84,162,59,.12)'}],L({legend:{orientation:'h',y:1.12},margin:{t:50,r:20,b:40,l:55},hovermode:'x unified',yaxis:{title:LB[m]},shapes:shapes,xaxis:{rangeslider:{visible:true,thickness:.06}}}));
- const w=weekly(c,m),wx=[...w.keys()].sort((a,b)=>a-b),r7=roll(d.v,7),r28=roll(d.v,28),ac=d.v.map((_,i)=>i>=27&&r28[i]>0?r7[i]/(r28[i]/4):null);
- P('wk',[{type:'bar',x:wx.map(iso),y:wx.map(q=>w.get(q)),name:'Charge hebdo',marker:{color:m=='TSS'?COL.TSS:COL[m]},opacity:.8},{x:d.x,y:ac,name:'ACWR',yaxis:'y2',line:{color:'#222',width:1.5}}],L({margin:{t:20,r:60,b:70,l:55},yaxis:{title:LB[m]},yaxis2:{overlaying:'y',side:'right',range:[0,2.5],title:'ACWR',showgrid:false},shapes:[{type:'rect',yref:'y2',xref:'paper',x0:0,x1:1,y0:.8,y1:1.3,fillcolor:'rgba(84,162,59,.15)',line:{width:0}}]}));
+
+ const di=daily(c,'trimp_edwards'),de=daily(c,'TSS');
+ P('cmp',[
+   {x:di.x,y:ema(di.v,tc),name:'CTL interne (TRIMP)',line:{color:COL.trimp_edwards}},
+   {x:de.x,y:ema(de.v,tc),name:'CTL externe (TSS)',line:{color:COL.TSS}}],
+  L({yaxis:{title:'CTL'},legend:{orientation:'h',y:1.1}}));
+
+ const ramp=ct.map((v,i)=>i>=7?v-ct[i-7]:null);
+ P('ramp',[{x:d.x,y:ramp,mode:'lines',line:{color:'#2a7f78',width:1.6}}],
+  L({yaxis:{title:'ΔCTL sur 7 jours (u.)'},shapes:[{type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:0,y1:0,line:{color:'#999',width:1}}]}));
+
+ const w=weekly(c,m),wx=[...w.keys()].sort((a,b)=>a-b),r7=roll(d.v,7),r28=roll(d.v,28);
+ const ac=d.v.map((_,i)=>i>=27&&r28[i]>0?r7[i]/(r28[i]/4):null);
+ const acMax=Math.max(1.6,...ac.filter(v=>v!=null&&isFinite(v)));
+ P('wk',[{type:'bar',x:wx.map(iso),y:wx.map(q=>w.get(q)),name:'Charge hebdo',marker:{color:m=='TSS'?COL.TSS:COL[m]},opacity:.8},
+   {x:d.x,y:ac,name:'ACWR',yaxis:'y2',line:{color:'#222',width:1.5}}],
+  L({margin:{t:20,r:60,b:70,l:55},yaxis:{title:LB[m]},
+     yaxis2:{overlaying:'y',side:'right',range:[0,acMax*1.15],title:'ACWR',showgrid:false},
+     shapes:[{type:'rect',yref:'y2',xref:'paper',x0:0,x1:1,y0:.8,y1:1.3,fillcolor:'rgba(84,162,59,.15)',line:{width:0}}]}));
+
+ const ws=weeklyStats(c,'srpe'),hh=hoo(c),hm=roll(hh.map(x=>x.hooper_index),7).map((v,i)=>v/Math.min(i+1,7));
+ P('intho',[{type:'bar',x:ws.map(x=>x.label),y:ws.map(x=>x.sum),name:'sRPE hebdo',marker:{color:COL.srpe}},
+   {type:'scatter',mode:'lines+markers',x:hh.map(x=>x.date),y:hm,name:'Hooper (moy. 7 j)',yaxis:'y2',line:{color:COL.hoo,width:2},marker:{size:4}}],
+  L({yaxis:{title:'sRPE (UA)'},yaxis2:{overlaying:'y',side:'right',title:'Hooper',showgrid:false},legend:{orientation:'h',y:1.1}}));
+
  const mo=monthly(c,m),mk=[...mo.keys()].sort();
  P('mois',[{type:'bar',x:mk,y:mk.map(k=>mo.get(k)),marker:{color:m=='TSS'?COL.TSS:COL[m]}}],L({yaxis:{title:LB[m]+' par mois'}}));
 }
