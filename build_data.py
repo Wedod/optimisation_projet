@@ -160,15 +160,31 @@ def main():
     df = pd.DataFrame(sessions)
     if df.empty:
         raise SystemExit("Aucune séance valide.")
+
+    colonnes_num = ["duree_h", "km", "NP", "FTP", "IF", "TSS", "trimp_edwards",
+                    "trimp_banister", "fc_moy", "fc_max", "srpe", "rpe", "lactate",
+                    "energie_kJ", "D_plus", "vitesse", "min_sous_Z1",
+                    "min_Z1", "min_Z2", "min_Z3", "min_Z4", "min_Z5"] + list(DUREES)
+    for c in colonnes_num:
+        if c not in df.columns:
+            df[c] = np.nan
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+
     for cyc, g in df.groupby("cycliste"):
         ftp = 0.95 * g["20min"].max() if g["20min"].notna().any() else np.nan
         m = df["cycliste"] == cyc
-        df.loc[m, "FTP"] = round(ftp, 0) if np.isfinite(ftp) else None
-        df.loc[m, "IF"] = (df.loc[m, "NP"] / ftp).round(3) if np.isfinite(ftp) else None
+        if np.isfinite(ftp):
+            df.loc[m, "FTP"] = round(ftp, 0)
+            df.loc[m, "IF"] = (df.loc[m, "NP"] / ftp).round(3)
+            df.loc[m, "TSS"] = (df.loc[m, "duree_h"] * (df.loc[m, "IF"] ** 2) * 100).round(1)
+        else:
+            df.loc[m, ["FTP", "IF", "TSS"]] = np.nan
         df.loc[m, "TSS"] = (df.loc[m, "duree_h"] * (df.loc[m, "IF"] ** 2) * 100).round(1) if np.isfinite(ftp) else None
     df["srpe"] = (df["rpe"] * df["duree_h"] * 60).round(0)
 
     ppr, mensuel, scores = {}, {}, []
+    bestes = df.groupby("cycliste")[list(DUREES)].max()
+    zs = ((bestes - bestes.mean()) / bestes.std(ddof=0)).fillna(0.0)
     for cyc, g in df.groupby("cycliste"):
         p = {"poids": float(g["poids"].iloc[0])}
         for k in DUREES:
@@ -188,7 +204,7 @@ def main():
                         for m, x in g2.groupby("mois")]
         sc = {"cycliste": cyc}
         for k in DUREES:
-            sc[k] = float((g[k] - df[k].mean()) / df[k].std()) if df[k].std() else 0.0
+            sc[k] = float(zs.loc[cyc, k])
         moy = np.mean([sc[k] for k in DUREES])
         for sp in ("sprinteur", "puncheur", "grimpeur", "rouleur"):
             cle = {"sprinteur": "5s", "puncheur": "1min", "grimpeur": "5min", "rouleur": "20min"}[sp]
