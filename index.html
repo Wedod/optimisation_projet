@@ -45,13 +45,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 </div>
 <main>
 
-<section class="tab" id="suivi"><div class="grid">
-<div class="card w2"><h3>Forme, fatigue, fraîcheur (CTL / ATL / TSB)</h3><p class="s">Moyennes mobiles exponentielles de la charge quotidienne. Zone grisée : CTL en cours de stabilisation. Zone rouge (TSS uniquement) : TSB &lt; −20, repère indicatif.</p><div id="pmc"></div></div>
-<div class="card w2"><h3>Comparaison des modèles forme-fatigue</h3><p class="s">CTL calculée sur la charge interne (TRIMP) et sur la charge externe (TSS). Deux courbes qui divergent signalent un désaccord entre le coût cardiaque et le coût mécanique.</p><div id="cmp"></div></div>
-<div class="card w2"><h3>Rampe de charge (variation hebdomadaire de la CTL)</h3><p class="s">Écart de CTL sur 7 jours. Une rampe durablement positive signale une progression rapide ; une rampe fortement négative, une décharge.</p><div id="ramp"></div></div>
-<div class="card w2"><h3>Charge hebdomadaire et ratio aigu/chronique</h3><p class="s">Barres : charge par semaine. Ligne : ACWR ; bande verte 0,8–1,3 = progression maîtrisée.</p><div id="wk"></div></div>
-<div class="card w2"><h3>Charge interne et bien-être</h3><p class="s">sRPE cumulé par semaine (barres) et indice de Hooper moyen par semaine (ligne). Les deux devraient évoluer en sens inverse.</p><div id="intho"></div></div>
-<div class="card w2"><h3>Cumul mensuel de charge</h3><p class="s">Charge totale par mois, pour lire les cycles de travail et de récupération.</p><div id="mois"></div></div>
+<section class="tab on" id="eq"><div class="grid">
+<div class="card w2"><h3>Messages clés</h3><ul id="msg"></ul></div>
+<div class="card w2"><h3>Tableau comparatif de l’équipe</h3><p class="s">Une ligne par cycliste ; FTP = 0,95 × meilleure puissance 20 min de la saison. La colonne CTL max suit la charge choisie.</p><div id="tbl" style="overflow-x:auto"></div></div>
+<div class="card w2"><h3>Charge hebdomadaire par cycliste</h3><p class="s">Plus foncé = plus de charge. Repérer les semaines de surcharge et les profils peu variés.</p><div id="hm"></div></div>
+<div class="card"><h3>Tolérance à la charge</h3><p class="s">Charge moyenne (TRIMP/séance) vs bien-être moyen (Hooper, plus bas = mieux). Bas-droite = forte charge bien tolérée.</p><div id="qd"></div></div>
+<div class="card"><h3>Répartition de la charge (TSS)</h3><p class="s">Part des séances par classe de charge.</p><div id="cl"></div></div>
 </div></section>
 
 <section class="tab" id="ext">
@@ -87,7 +86,10 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 
 <section class="tab" id="suivi"><div class="grid">
 <div class="card w2"><h3>Forme, fatigue, fraîcheur (CTL / ATL / TSB)</h3><p class="s">Moyennes mobiles exponentielles de la charge quotidienne. Zone grisée : CTL en cours de stabilisation. Zone rouge (TSS uniquement) : TSB &lt; −20, repère indicatif.</p><div id="pmc"></div></div>
+<div class="card w2"><h3>Comparaison des modèles forme-fatigue</h3><p class="s">CTL calculée sur la charge interne (TRIMP) et sur la charge externe (TSS). Deux courbes qui divergent signalent un désaccord entre le coût cardiaque et le coût mécanique.</p><div id="cmp"></div></div>
+<div class="card w2"><h3>Rampe de charge (variation hebdomadaire de la CTL)</h3><p class="s">Écart de CTL sur 7 jours. Une rampe durablement positive signale une progression rapide ; une rampe fortement négative, une décharge.</p><div id="ramp"></div></div>
 <div class="card w2"><h3>Charge hebdomadaire et ratio aigu/chronique</h3><p class="s">Barres : charge par semaine. Ligne : ACWR ; bande verte 0,8–1,3 = progression maîtrisée.</p><div id="wk"></div></div>
+<div class="card w2"><h3>Charge interne et bien-être</h3><p class="s">sRPE cumulé par semaine (barres) et indice de Hooper moyen par semaine (ligne). Les deux devraient évoluer en sens inverse.</p><div id="intho"></div></div>
 <div class="card w2"><h3>Cumul mensuel de charge</h3><p class="s">Charge totale par mois, pour lire les cycles de travail et de récupération.</p><div id="mois"></div></div>
 </div></section>
 
