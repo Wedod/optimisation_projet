@@ -27,6 +27,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 #pd,#sc,#qd,#cl,#sp,#ho,#rd,#zn,#pz,#en,#alt,#map,#trimp,#lac,#ppr,#mois,#moysc,#fchr,#znT,#znP,#rpecl,#hsrpe,#strain,#acwr,#tb,#te,#lact,#hov{height:380px}
 #hm{height:340px}#pmc{height:460px}#wk{height:400px}#hsrpe,#strain{height:360px}#cmp,#ramp,#intho{height:380px}
 #msg{margin:4px 0 0;padding-left:18px}#msg li{margin:3px 0}
+#pw,#tsscl{height:380px}
 </style></head><body>
 <header><h1>Suivi de la performance et de la charge de travail</h1><span id="demo" hidden>DONNÉES DE DÉMO</span>
 <nav>
@@ -58,7 +59,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 <label>Séance <select id="sesE"></select></label></div>
 <div class="kpis" id="kpe"></div><div class="grid">
 <div class="card"><h3>Zones de puissance</h3><p class="s">Temps passé dans chaque zone, en minutes, rapporté au FTP.</p><div id="pz"></div></div>
-<div class="card"><h3>Énergie mécanique</h3><p class="s">Travail total de la séance (intégrale de la puissance) et intensité relative.</p><div id="en"></div></div>
+<div class="card"><h3>Puissance au cours de la séance</h3><p class="s">Puissance instantanée en gris, moyenne glissante 30 s en couleur. C'est cette moyenne qui sert au calcul du NP.</p><div id="pw"></div></div>
+<div class="card"><h3>Répartition des séances par classe de TSS</h3><p class="s">Nombre de séances du cycliste dans chaque classe de charge externe.</p><div id="tsscl"></div></div>
 <div class="card w2"><h3>Profil altimétrique</h3><p class="s">Altitude en fonction de la distance ; le dénivelé positif cumulé est indiqué dans les indicateurs.</p><div id="alt"></div></div>
 <div class="card w2"><h3>Carte du parcours</h3><p class="s">Trace GPS de la séance. Fond OpenStreetMap, sans clé.</p><div id="map"></div></div>
 <div class="card w2"><h3>Charge externe par séance</h3><p class="s">TSS de chaque séance dans le temps ; les pics isolés signalent les sorties longues ou très intenses.</p><div id="tss"></div></div>
@@ -183,6 +185,25 @@ function msg(){const m=F('met'),C=cys(),tc=+F('tc');
 
 async function streams(c){if(ST[c])return ST[c];if(D.demo){ST[c]={};of(c).forEach(s=>ST[c][s.fichier]=synth(c));return ST[c]}const r=await fetch('streams/'+encodeURIComponent(c)+'.json');if(!r.ok)throw new Error('Séries indisponibles pour '+c);ST[c]=await r.json();return ST[c]}
 
+ function gpsClean(st){
+ const raw=[];
+ for(let i=0;i<(st.lat||[]).length;i++){
+  const la=st.lat[i],lo=st.lon[i];
+  if(la==null||lo==null||Math.abs(la)<1||Math.abs(lo)<1)continue;
+  raw.push([la,lo]);
+ }
+ if(raw.length<2)return{lat:[],lon:[]};
+ const mlat=med(raw.map(p=>p[0])),mlon=med(raw.map(p=>p[1])),keep=[];
+ let prev=null;
+ for(const p of raw){
+  if(Math.abs(p[0]-mlat)>1.5||Math.abs(p[1]-mlon)>1.5)continue;
+  if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])>0.01)continue;
+  keep.push(p);prev=p;
+ }
+ return{lat:keep.map(p=>p[0]),lon:keep.map(p=>p[1]),
+   clat:med(keep.map(p=>p[0])),clon:med(keep.map(p=>p[1])),zoom:11};
+}
+ 
 async function ext(){
  const c=F('cyc'),r=of(c).filter(s=>s.d).sort((a,b)=>a.d<b.d?1:-1),ss=$('sesE'),cur=ss.value;
  ss.innerHTML=r.map(s=>`<option value="${s.fichier}">${s.d} · ${fx(s.duree_h*60)} min · ${fx(s.km)} km</option>`).join('');
@@ -192,16 +213,25 @@ async function ext(){
  $('kpe').innerHTML=kp.map(a=>`<div class="kpi"><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
  const zm=[s.min_Z1,s.min_Z2,s.min_Z3,s.min_Z4,s.min_Z5];
  P('pz',[{type:'bar',x:['Z1','Z2','Z3','Z4','Z5'],y:zm,marker:{color:['#9ecae1','#6baed6','#fdae6b','#f16913','#a63603']},text:zm.map(v=>fx(v)+' min'),textposition:'outside'}],L({yaxis:{title:'Minutes'}}));
- P('en',[{type:'bar',x:['Énergie mécanique'],y:[s.energie_kJ],marker:{color:COL.TSS},text:[fx(s.energie_kJ)+' kJ'],textposition:'outside',width:[.4]}],L({yaxis:{title:'kJ'}}));
+ const tssCls=Array(5).fill(0);r.forEach(x=>{if(x.TSS>0)tssCls[cat(x.TSS)]++});
+ P('tsscl',[{type:'bar',x:CAT.map(c=>c[0]),y:tssCls,marker:{color:CATC},text:tssCls,textposition:'outside'}],
+  L({yaxis:{title:'Nombre de séances'}}));
  P('tss',[{type:'bar',x:r.map(x=>x.d).reverse(),y:r.map(x=>x.TSS).reverse(),marker:{color:COL.TSS}}],L({yaxis:{title:'TSS'}}));
  let st;try{st=(await streams(c))[s.fichier]}catch(e){st=null}
  if(st&&st.alt&&st.alt.some(v=>v!=null)){
   P('alt',[{x:st.km,y:st.alt,mode:'lines',fill:'tozeroy',line:{color:'#2a7f78',width:1.5},fillcolor:'rgba(42,127,120,.15)'}],L({xaxis:{title:'Distance (km)'},yaxis:{title:'Altitude (m)'}}));
  }else{P('alt',[],L({annotations:[{text:'Altitude non disponible',showarrow:false}]}));}
- if(st&&st.lat&&st.lat.some(v=>v!=null)){
-  const lat=st.lat.filter(v=>v!=null),lon=st.lon.filter(v=>v!=null);
-  P('map',[{type:'scattermapbox',mode:'lines',lat:st.lat,lon:st.lon,line:{color:'#E45756',width:3},hoverinfo:'skip'}],
-   L({mapbox:{style:'open-street-map',center:{lat:avg(lat),lon:avg(lon)},zoom:11},margin:{t:0,r:0,b:0,l:0}}));
+ if(st&&st.w&&st.w.length){
+  const tp=st.t.map(v=>v/60),w30=st.w.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-2);j<=i;j++){s+=st.w[j];n++}return s/n});
+  P('pw',[{x:tp,y:st.w,mode:'lines',line:{color:'#c9ced6',width:.8},name:'Puissance'},
+    {x:tp,y:w30,mode:'lines',line:{color:COL.TSS,width:1.6},name:'Moyenne 30 s'}],
+   L({xaxis:{title:'Temps (min)'},yaxis:{title:'Watts'},legend:{orientation:'h',y:1.1}}));
+ }else{P('pw',[],L({annotations:[{text:'Puissance non disponible',showarrow:false}]}));}
+
+ const g=gpsClean(st);
+ if(g.lat.length>1){
+  P('map',[{type:'scattermapbox',mode:'lines',lat:g.lat,lon:g.lon,line:{color:'#E45756',width:3},hoverinfo:'skip',connectgaps:false}],
+   L({mapbox:{style:'open-street-map',center:{lat:g.clat,lon:g.clon},zoom:g.zoom},margin:{t:0,r:0,b:0,l:0}}));
  }else{P('map',[],L({annotations:[{text:'Trace GPS non disponible',showarrow:false}]}));}
 }
 
