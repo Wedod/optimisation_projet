@@ -214,8 +214,7 @@ async function ext(){
  const zm=[s.min_Z1,s.min_Z2,s.min_Z3,s.min_Z4,s.min_Z5];
  P('pz',[{type:'bar',x:['Z1','Z2','Z3','Z4','Z5'],y:zm,marker:{color:['#9ecae1','#6baed6','#fdae6b','#f16913','#a63603']},text:zm.map(v=>fx(v)+' min'),textposition:'outside'}],L({yaxis:{title:'Minutes'}}));
  const tssCls=Array(5).fill(0);r.forEach(x=>{if(x.TSS>0)tssCls[cat(x.TSS)]++});
- const selC = (s && s.TSS>0) ? cat(s.TSS) : -1;
- P('tsscl',[{type:'bar',x:CAT.map(c=>c[0]),y:tssCls,marker:{color:CATC, line:{color:CATC.map((c,i)=>i===selC?'#111':'rgba(0,0,0,0)'), width:3}},text:tssCls,textposition:'outside'}],
+ P('tsscl',[{type:'bar',x:CAT.map(c=>c[0]),y:tssCls,marker:{color:CATC},text:tssCls,textposition:'outside'}],
   L({yaxis:{title:'Nombre de séances'}}));
  P('tss',[{type:'bar',x:r.map(x=>x.d).reverse(),y:r.map(x=>x.TSS).reverse(),marker:{color:COL.TSS}}],L({yaxis:{title:'TSS'}}));
  let st;try{st=(await streams(c))[s.fichier]}catch(e){st=null}
